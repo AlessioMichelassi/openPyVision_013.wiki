@@ -1,6 +1,3 @@
-Here is the translation of section 3.0:
-
----
 
 ## **3.0 - Al-Jabr of Video**
 
@@ -74,16 +71,13 @@ class BaseClass(QObject):
 Calculating the frame rate (FPS, frames per second) is essential to ensure that video operations are performed smoothly and consistently. In the context of video applications, the frame rate represents the number of images (frames) displayed per second. To maintain a stable frame rate, it is necessary to constantly monitor and update the time spent processing and displaying each frame.
 
 In the provided code, we use several variables and functions to monitor the frame rate and ensure that frame processing occurs within the desired time frame. Here is a detailed explanation of how the frame rate calculation works:
-
-### *self.start_time = time.time()  # Store the start time*
-
-### *self.frame_count = 0       # Count the number of frames processed*
-
-### *self.total_time = 0        # Total elapsed time*
-
-### *self.fps = 0               # Current frames per second*
-
-### *self.last_update_time = time.time()  # Last update time*
+```
+*self.start_time = time.time()  # Store the start time*
+*self.frame_count = 0       # Count the number of frames processed*
+*self.total_time = 0        # Total elapsed time*
+*self.fps = 0               # Current frames per second*
+*self.last_update_time = time.time()  # Last update time*
+```
 
 Each time the frame rate is updated, the **`updateFps`** function performs a series of operations. First, it increments the frame counter by one, tracking the number of frames processed since the last FPS update. Then, it gets the current time and calculates the elapsed time since the last FPS update by subtracting the last update time from the current time. If at least one second has passed since the last update, the function calculates the frame rate by dividing the number of frames processed by the elapsed time, thereby providing the number of frames per second. Once the frame rate is calculated, the frame counter is reset to zero to start a new count for the next second, and the last update time is updated with the current time, preparing for the next update cycle.
 
