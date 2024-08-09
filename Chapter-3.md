@@ -392,6 +392,7 @@ What I expect is that the values from 127 will reach 191 because:
 
 Rounded to 191, the result is:
 
+```
 *Normalized screen duration: 6.908173 seconds - matrix check: [190 190 190]*
 *Numpy screen duration: 1.415529 seconds - matrix check: [191 191 191]*
 *OpenCV screen duration: 0.526234 seconds - matrix check: [191 191 191]*
@@ -856,261 +857,266 @@ You can create a Python app using a test image, such as the "Lenna" image, to ap
 
 ![][image15]
 
-```
-import sys  
-import numpy as np  
-import cv2  
-from PyQt6.QtWidgets import \*  
-from PyQt6.QtGui import \*  
-from PyQt6.QtCore import \*  
-import matplotlib.pyplot as plt  
-from matplotlib.backends.backend\_agg import FigureCanvasAgg as FigureCanvas
+```python
+import sys
+import numpy as np
+import cv2
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QLabel, QHBoxLayout, QPushButton, QFileDialog
+from PyQt6.QtGui import QPainter, QPen, QColor, QPixmap, QImage, QPalette
+from PyQt6.QtCore import Qt
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 
-class ImageProcessor:  
-   @staticmethod  
-   def apply\_expression(img, expression):  
-       x \= img / 255.0  \# Normalizzare l'immagine  
-       y \= eval(expression, {"x": x, "np": np})  \# Eval con contesto sicuro  
-       y \= np.clip(y, 0, 1)  
-       return np.uint8(y \* 255)
 
-   @staticmethod  
-   def compute\_histogram(img):  
-       hist, bins \= np.histogram(img.flatten(), 256, \[0, 256\])  
-       fig, ax \= plt.subplots(figsize\=(8, 4))
+class ImageProcessor:
+    @staticmethod
+    def apply_expression(img, expression):
+        x = img / 255.0  # Normalizzare l'immagine
+        y = eval(expression, {"x": x, "np": np})  # Eval con contesto sicuro
+        y = np.clip(y, 0, 1)
+        return np.uint8(y * 255)
 
-       \# Impostare uno sfondo scuro e una griglia  
-       fig.patch.set\_facecolor('black')  
-       ax.set\_facecolor('black')  
-       ax.grid(color\='gray', linestyle\='--', linewidth\=0.5)
+    @staticmethod
+    def compute_histogram(img):
+        hist, bins = np.histogram(img.flatten(), 256, [0, 256])
+        fig, ax = plt.subplots(figsize=(8, 4))
 
-       ax.plot(hist, color\='white')  
-       ax.set\_xlim(\[0, 256\])  
-       ax.set\_xlabel("Valore del pixel", color\='white')  
-       ax.set\_ylabel("Frequenza", color\='white')  
-       ax.set\_title("Istogramma", color\='white')
+        # Impostare uno sfondo scuro e una griglia
+        fig.patch.set_facecolor('black')
+        ax.set_facecolor('black')
+        ax.grid(color='gray', linestyle='--', linewidth=0.5)
 
-       ax.tick\_params(colors\='white')
+        ax.plot(hist, color='white')
+        ax.set_xlim([0, 256])
+        ax.set_xlabel("Valore del pixel", color='white')
+        ax.set_ylabel("Frequenza", color='white')
+        ax.set_title("Istogramma", color='white')
 
-       canvas \= FigureCanvas(fig)  
-       canvas.draw()  
-       width, height \= fig.get\_size\_inches() \* fig.get\_dpi()  
-       image \= np.frombuffer(canvas.tostring\_rgb(), dtype\='uint8').reshape(int(height), int(width), 3)  
-       plt.close(fig)
+        ax.tick_params(colors='white')
 
-       return QImage(image.data, image.shape\[1\], image.shape\[0\], QImage.Format.Format\_RGB888)
+        canvas = FigureCanvas(fig)
+        canvas.draw()
+        width, height = fig.get_size_inches() * fig.get_dpi()
+        image = np.frombuffer(canvas.tostring_rgb(), dtype='uint8').reshape(int(height), int(width), 3)
+        plt.close(fig)
 
-class GraphWidget(QWidget):  
-   def \_\_init\_\_(self):  
-       super().\_\_init\_\_()  
-       self.setWindowTitle('IO+ \- The Graph Widget v0.1')
+        return QImage(image.data, image.shape[1], image.shape[0], QImage.Format.Format_RGB888)
 
-       \# Init widgets  
-       self.open\_button \= QPushButton('Open Image', self)  
-       self.input\_box \= QLineEdit(self)  
-       self.input\_box.setPlaceholderText("Formula HERE: (es. x\*1.2, x+0.4, (x-0.33)\*3) where x is the image")  
-       self.graph\_widget \= GraphDrawingWidget()  
-       self.image\_label \= QLabel(self)  
-       self.hist\_label \= QLabel(self)  
-       self.orig\_image\_label \= QLabel(self)
 
-       self.image\_path \= None  
-       self.orig\_img \= None
+class GraphWidget(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle('IO+ - The Graph Widget v0.1')
 
-       self.init\_ui()  
-       self.init\_connections()  
-       self.init\_geometry()  
-       self.init\_style()
+        # Init widgets
+        self.open_button = QPushButton('Open Image', self)
+        self.input_box = QLineEdit(self)
+        self.input_box.setPlaceholderText("Formula HERE: (es. x*1.2, x+0.4, (x-0.33)*3) where x is the image")
+        self.graph_widget = GraphDrawingWidget()
+        self.image_label = QLabel(self)
+        self.hist_label = QLabel(self)
+        self.orig_image_label = QLabel(self)
 
-   def init\_ui(self):  
-       main\_layout \= QVBoxLayout()  
-       upper\_layout \= QHBoxLayout()  
-       upper\_layout.addWidget(self.orig\_image\_label)  
-       upper\_layout.addWidget(self.image\_label)  
-       lower\_layout \= QHBoxLayout()  
-       lower\_layout.addWidget(self.hist\_label)  
-       lower\_layout.addWidget(self.graph\_widget)  
-       main\_layout.addLayout(upper\_layout)  
-       main\_layout.addLayout(lower\_layout)  
-       main\_layout.addWidget(self.input\_box)  
-       main\_layout.addWidget(self.open\_button)  
-       self.setLayout(main\_layout)
+        self.image_path = None
+        self.orig_img = None
 
-   def init\_connections(self):  
-       self.open\_button.clicked.connect(self.on\_open\_image)  
-       self.input\_box.textChanged.connect(self.on\_update\_graph)
+        self.init_ui()
+        self.init_connections()
+        self.init_geometry()
+        self.init_style()
 
-   def init\_geometry(self):  
-       self.setGeometry(100, 100, 1200, 800)
+    def init_ui(self):
+        main_layout = QVBoxLayout()
+        upper_layout = QHBoxLayout()
+        upper_layout.addWidget(self.orig_image_label)
+        upper_layout.addWidget(self.image_label)
+        lower_layout = QHBoxLayout()
+        lower_layout.addWidget(self.hist_label)
+        lower_layout.addWidget(self.graph_widget)
+        main_layout.addLayout(upper_layout)
+        main_layout.addLayout(lower_layout)
+        main_layout.addWidget(self.input_box)
+        main_layout.addWidget(self.open_button)
+        self.setLayout(main_layout)
 
-   def init\_style(self):  
-       \# Stile delle QLabel e QPushButton  
-       style \= """  
-       QLabel {  
-           background-color: black;  
-           border: 1px solid \#FFFFFF;  
-           min-height: 300px;  
-       }  
-       QPushButton {  
-           font-size: 16px;  
-       }  
-       QLineEdit {  
-           background-color: black;  
-           color: rgb(200, 200, 200);  
-           placeholder-text-color: rgb(250, 100, 100);  
-           selection-color: white;  
-           selection-background-color: red;  
-           border: 1px solid \#FFFFFF;  
-           padding: 10px;  
-           font-size: 16px;  
-       }  
-       """  
-       self.setStyleSheet(style)
+    def init_connections(self):
+        self.open_button.clicked.connect(self.on_open_image)
+        self.input_box.textChanged.connect(self.on_update_graph)
 
-   def on\_open\_image(self):  
-       options \= QFileDialog.Option.ReadOnly  
-       file\_name, \_ \= QFileDialog.getOpenFileName(self, 'Apri immagine', '', 'Image Files (\*.png \*.jpg \*.bmp)', options\=options)  
-       if file\_name:  
-           self.image\_path \= file\_name  
-           self.orig\_img \= cv2.imread(self.image\_path, cv2.IMREAD\_GRAYSCALE)  
-           if self.orig\_img is None:  
-               raise ValueError("Immagine non valida")  
-           size \= self.image\_label.size()  
-           self.display\_image(self.orig\_img, self.orig\_image\_label)  
-           self.update\_image\_and\_histogram(self.input\_box.text())
+    def init_geometry(self):
+        self.setGeometry(100, 100, 1200, 800)
 
-   def on\_update\_graph(self, text):  
-       if self.orig\_img is not None:  
-           self.update\_image\_and\_histogram(text)  
-       self.graph\_widget.update\_curve(text)
+    def init_style(self):
+        # Stile delle QLabel e QPushButton
+        style = """
+        QLabel {
+            background-color: black;
+            border: 1px solid #FFFFFF;
+            min-height: 300px;
+        }
+        QPushButton {
+            font-size: 16px;
+        }
+        QLineEdit {
+            background-color: black;
+            color: rgb(200, 200, 200);
+            placeholder-text-color: rgb(250, 100, 100);
+            selection-color: white;
+            selection-background-color: red;
+            border: 1px solid #FFFFFF;
+            padding: 10px;
+            font-size: 16px;
+        }
+        """
+        self.setStyleSheet(style)
 
-   def update\_image\_and\_histogram(self, text):  
-       try:  
-           if self.orig\_img is None:  
-               raise ValueError("Immagine non valida")
+    def on_open_image(self):
+        options = QFileDialog.Option.ReadOnly
+        file_name, _ = QFileDialog.getOpenFileName(self, 'Apri immagine', '', 'Image Files (*.png *.jpg *.bmp)', options=options)
+        if file_name:
+            self.image_path = file_name
+            self.orig_img = cv2.imread(self.image_path, cv2.IMREAD_GRAYSCALE)
+            if self.orig_img is None:
+                raise ValueError("Immagine non valida")
+            size = self.image_label.size()
+            self.display_image(self.orig_img, self.orig_image_label)
+            self.update_image_and_histogram(self.input_box.text())
 
-           img \= ImageProcessor.apply\_expression(self.orig\_img, text)  
-           hist\_img \= ImageProcessor.compute\_histogram(img)
+    def on_update_graph(self, text):
+        if self.orig_img is not None:
+            self.update_image_and_histogram(text)
+        self.graph_widget.update_curve(text)
 
-           self.hist\_label.setPixmap(QPixmap.fromImage(hist\_img))  
-           self.display\_image(img, self.image\_label)
+    def update_image_and_histogram(self, text):
+        try:
+            if self.orig_img is None:
+                raise ValueError("Immagine non valida")
 
-       except Exception as e:  
-           print(f"Errore nell'aggiornamento dell'immagine e dell'istogramma: {e}")
+            img = ImageProcessor.apply_expression(self.orig_img, text)
+            hist_img = ImageProcessor.compute_histogram(img)
 
-   def display\_image(self, img, label):  
-       q\_img \= QImage(img.data, img.shape\[1\], img.shape\[0\], img.strides\[0\], QImage.Format.Format\_Grayscale8)  
-       label.setPixmap(QPixmap.fromImage(q\_img))  
-       \# centra l'immagine  
-       label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.hist_label.setPixmap(QPixmap.fromImage(hist_img))
+            self.display_image(img, self.image_label)
 
-class GraphDrawingWidget(QWidget):  
-   def \_\_init\_\_(self):  
-       super().\_\_init\_\_()  
-       self.setFixedSize(400, 400)
+        except Exception as e:
+            print(f"Errore nell'aggiornamento dell'immagine e dell'istogramma: {e}")
 
-       \# Define colors  
-       self.gridColor \= QColor(100, 100, 100)  
-       self.axisColor \= QColor(255, 0, 0)  
-       self.lineColor \= QColor(250, 200, 200)  
-       self.dotLineColor \= QColor(155, 155, 155)  
-       self.textColor \= QColor(100, 100, 255)  
-       self.backColor \= QColor(20, 20, 20)
+    def display_image(self, img, label):
+        q_img = QImage(img.data, img.shape[1], img.shape[0], img.strides[0], QImage.Format.Format_Grayscale8)
+        label.setPixmap(QPixmap.fromImage(q_img))
+        # centra l'immagine
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-       self.expression \= 'x'  
-       self.curve \= np.linspace(0, 1, 100)  
-       self.update\_curve(self.expression)
 
-   def update\_curve(self, expression):  
-       self.expression \= expression  
-       x \= np.linspace(0, 1, 100)  
-       try:  
-           y \= eval(self.expression, {"x": x, "np": np})  
-           self.curve \= np.clip(y, 0, 1)  
-       except Exception as e:  
-           self.curve \= x  \# If there's an error, revert to the identity curve  
-       self.update()
+class GraphDrawingWidget(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setFixedSize(400, 400)
 
-   def paintEvent(self, event):  
-       painter \= QPainter(self)  
-       painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        # Define colors
+        self.gridColor = QColor(100, 100, 100)
+        self.axisColor = QColor(255, 0, 0)
+        self.lineColor = QColor(250, 200, 200)
+        self.dotLineColor = QColor(155, 155, 155)
+        self.textColor = QColor(100, 100, 255)
+        self.backColor = QColor(20, 20, 20)
 
-       \# Background  
-       painter.fillRect(self.rect(), self.backColor)
+        self.expression = 'x'
+        self.curve = np.linspace(0, 1, 100)
+        self.update_curve(self.expression)
 
-       \# Draw the grid  
-       painter.setPen(QPen(self.gridColor, 1, Qt.PenStyle.SolidLine))  
-       for x in range(0, self.width(), 20):  
-           painter.drawLine(x, 0, x, self.height())  
-       for y in range(0, self.height(), 20):  
-           painter.drawLine(0, y, self.width(), y)
+    def update_curve(self, expression):
+        self.expression = expression
+        x = np.linspace(0, 1, 100)
+        try:
+            y = eval(self.expression, {"x": x, "np": np})
+            self.curve = np.clip(y, 0, 1)
+        except Exception as e:
+            self.curve = x  # If there's an error, revert to the identity curve
+        self.update()
 
-       \# Draw the axes  
-       painter.setPen(QPen(self.axisColor, 2, Qt.PenStyle.SolidLine))  
-       painter.drawLine(50, self.height() \- 50, self.width() \- 50, self.height() \- 50)  \# X axis  
-       painter.drawLine(50, self.height() \- 50, 50, 50)  \# Y axis
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-       \# Draw labels and ticks  
-       painter.setPen(QPen(self.textColor, 6))  
-       painter.setFont(painter.font())  
-       painter.drawText(self.width() \- 50, self.height() \- 30, 'INPUT')  
-       painter.drawText(10, 40, 'OUTPUT')  
-       painter.drawText(35, self.height() \- 35, '0')  
-       painter.drawText(self.width() \- 60, self.height() \- 55, '1')  
-       painter.drawText(25, (self.height() \- 70) // 2 \+ 15, '0.5')  
-       painter.drawText((self.width() \- 50) // 2, self.height() \- 30, '0.5')
+        # Background
+        painter.fillRect(self.rect(), self.backColor)
 
-       \# Draw the curve  
-       painter.setPen(QPen(self.lineColor, 2, Qt.PenStyle.SolidLine))  
-       for i in range(1, len(self.curve)):  
-           start\_x \= 50 \+ (self.width() \- 100) \* (i \- 1) / (len(self.curve) \- 1)  
-           end\_x \= 50 \+ (self.width() \- 100) \* i / (len(self.curve) \- 1)  
-           start\_y \= self.height() \- 50 \- (self.height() \- 100) \* self.curve\[i \- 1\]  
-           end\_y \= self.height() \- 50 \- (self.height() \- 100) \* self.curve\[i\]  
-           painter.drawLine(int(start\_x), int(start\_y), int(end\_x), int(end\_y))
+        # Draw the grid
+        painter.setPen(QPen(self.gridColor, 1, Qt.PenStyle.SolidLine))
+        for x in range(0, self.width(), 20):
+            painter.drawLine(x, 0, x, self.height())
+        for y in range(0, self.height(), 20):
+            painter.drawLine(0, y, self.width(), y)
 
-       \# Draw dashed lines  
-       pen \= QPen(self.dotLineColor, 1, Qt.PenStyle.DashLine)  
-       painter.setPen(pen)  
-       painter.drawLine(50, 50, self.width() \- 50, 50)  \# Line from (0,1) to (1,1)  
-       painter.drawLine(self.width() \- 50, self.height() \- 50, self.width() \- 50, 50)  \# Line from (1,0) to (1,1)
+        # Draw the axes
+        painter.setPen(QPen(self.axisColor, 2, Qt.PenStyle.SolidLine))
+        painter.drawLine(50, self.height() - 50, self.width() - 50, self.height() - 50)  # X axis
+        painter.drawLine(50, self.height() - 50, 50, 50)  # Y axis
 
-       painter.end()
+        # Draw labels and ticks
+        painter.setPen(QPen(self.textColor, 6))
+        painter.setFont(painter.font())
+        painter.drawText(self.width() - 50, self.height() - 30, 'INPUT')
+        painter.drawText(10, 40, 'OUTPUT')
+        painter.drawText(35, self.height() - 35, '0')
+        painter.drawText(self.width() - 60, self.height() - 55, '1')
+        painter.drawText(25, (self.height() - 70) // 2 + 15, '0.5')
+        painter.drawText((self.width() - 50) // 2, self.height() - 30, '0.5')
 
-def set\_palette(app):  
-   app.setStyle("Fusion")  
-   dark\_palette \= QPalette()  
-   dark\_palette.setColor(QPalette.ColorRole.Window, QColor(53, 53, 53))  
-   dark\_palette.setColor(QPalette.ColorRole.WindowText, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorRole.Base, QColor(42, 42, 42))  
-   dark\_palette.setColor(QPalette.ColorRole.AlternateBase, QColor(66, 66, 66))  
-   dark\_palette.setColor(QPalette.ColorRole.ToolTipBase, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorRole.ToolTipText, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorRole.Text, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorRole.Button, QColor(53, 53, 53))  
-   dark\_palette.setColor(QPalette.ColorRole.ButtonText, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)  
-   dark\_palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))  
-   dark\_palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))  
-   dark\_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.white)  
-   dark\_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(127, 127, 127))  
-   dark\_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(127, 127, 127))  
-   dark\_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(127, 127, 127))  
-   dark\_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Highlight, QColor(80, 80, 80))  
-   dark\_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.HighlightedText, QColor(127, 127, 127))
+        # Draw the curve
+        painter.setPen(QPen(self.lineColor, 2, Qt.PenStyle.SolidLine))
+        for i in range(1, len(self.curve)):
+            start_x = 50 + (self.width() - 100) * (i - 1) / (len(self.curve) - 1)
+            end_x = 50 + (self.width() - 100) * i / (len(self.curve) - 1)
+            start_y = self.height() - 50 - (self.height() - 100) * self.curve[i - 1]
+            end_y = self.height() - 50 - (self.height() - 100) * self.curve[i]
+            painter.drawLine(int(start_x), int(start_y), int(end_x), int(end_y))
 
-   app.setPalette(dark\_palette)
+        # Draw dashed lines
+        pen = QPen(self.dotLineColor, 1, Qt.PenStyle.DashLine)
+        painter.setPen(pen)
+        painter.drawLine(50, 50, self.width() - 50, 50)  # Line from (0,1) to (1,1)
+        painter.drawLine(self.width() - 50, self.height() - 50, self.width() - 50, 50)  # Line from (1,0) to (1,1)
 
-def main():  
-   app \= QApplication(sys.argv)  
-   set\_palette(app)  
-   widget \= GraphWidget()  
-   widget.show()  
-   sys.exit(app.exec())
+        painter.end()
 
-if \_\_name\_\_ \== '\_\_main\_\_':  
-   main()
 
+def set_palette(app):
+    app.setStyle("Fusion")
+    dark_palette = QPalette()
+    dark_palette.setColor(QPalette.ColorRole.Window, QColor(53, 53, 53))
+    dark_palette.setColor(QPalette.ColorRole.WindowText, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Base, QColor(42, 42, 42))
+    dark_palette.setColor(QPalette.ColorRole.AlternateBase, QColor(66, 66, 66))
+    dark_palette.setColor(QPalette.ColorRole.ToolTipBase, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.ToolTipText, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Text, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Button, QColor(53, 53, 53))
+    dark_palette.setColor(QPalette.ColorRole.ButtonText, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.BrightText, Qt.GlobalColor.red)
+    dark_palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
+    dark_palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
+    dark_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(127, 127, 127))
+    dark_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(127, 127, 127))
+    dark_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(127, 127, 127))
+    dark_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Highlight, QColor(80, 80, 80))
+    dark_palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.HighlightedText, QColor(127, 127, 127))
+
+    app.setPalette(dark_palette)
+
+
+def main():
+    app = QApplication(sys.argv)
+    set_palette(app)
+    widget = GraphWidget()
+    widget.show()
+    sys.exit(app.exec())
+
+
+if __name__ == '__main__':
+    main()
 ```
 
 When we enter expressions like `x + 0.1` or `x * 0.1` in the text box, the same phenomena described in the previous chapter occur. Additionally, here we can visualize the image and its histogram. A histogram represents the frequency of each brightness (or color) value present in the image, allowing us to quickly see the number of pixels with different intensities.
