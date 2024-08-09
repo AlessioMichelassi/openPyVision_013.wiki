@@ -71,6 +71,7 @@ class BaseClass(QObject):
 Calculating the frame rate (FPS, frames per second) is essential to ensure that video operations are performed smoothly and consistently. In the context of video applications, the frame rate represents the number of images (frames) displayed per second. To maintain a stable frame rate, it is necessary to constantly monitor and update the time spent processing and displaying each frame.
 
 In the provided code, we use several variables and functions to monitor the frame rate and ensure that frame processing occurs within the desired time frame. Here is a detailed explanation of how the frame rate calculation works:
+
 ```
 *self.start_time = time.time()  # Store the start time*
 *self.frame_count = 0       # Count the number of frames processed*
@@ -187,9 +188,7 @@ Using cProfile, we can see how updating the interface at 30 or 60 FPS affects pe
 
 ## **3.1 Organizing Files**
 
-We have now created a
-
- basic structure and can organize the code to avoid having a single gigantic file. We will continue to provide examples, of course, but there will be some code that we will carry forward and implement from time to time. For example, we can save the BaseClass in a file called baseClass.py, the SynchObject in a file.py, and similarly for the various inputs, so we will have our colorGenerator.py, and you can find the files in the 4.9 folder.
+We have now created a basic structure and can organize the code to avoid having a single gigantic file. We will continue to provide examples, of course, but there will be some code that we will carry forward and implement from time to time. For example, we can save the BaseClass in a file called baseClass.py, the SynchObject in a file.py, and similarly for the various inputs, so we will have our colorGenerator.py, and you can find the files in the 4.9 folder.
 
 Besides the color generator, we can create two other inputs, a randomNoiseGenerator, and a still image Loader.
 
