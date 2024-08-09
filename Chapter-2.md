@@ -9,7 +9,14 @@ The mathematics behind video is not difficult to understand, but it has its comp
 In computer science, image processing is a discipline known as Computer Generated Imagery (CGI). A color image can be represented as a matrix of pixels, where each pixel is a vector of three RGB (red, green, blue) values. Each pixel has a value ranging from 0 to 1; 0 indicates the absence of color, and 1 represents the maximum presence of color.
 
 In simpler terms, we can say that a color image is composed of three matrices: one for green, one for red, and one for blue. We can visualize these matrices with an 8x8 pixel example:
+
+
+***
+![the matrix](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image39.png)
+
 Zero represents black, while 1 represents white. 0.5 is the medium gray. With this system, we can create black-and-white images—three to be precise—each representing the amount or map of red, green, and blue present in the image.
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image27.png)
 
 The first fact is that in computers, there are no color images, only matrices of numbers. The task of creating color from these values is handled by the devices to which we send this information. Inside computers, every single image is a matrix, and each point that defines it is called a pixel, represented by three values ranging from 0 to 1. Whether we consider an RGB vector or three matrices is just a formal way of naming it.
 
@@ -74,6 +81,8 @@ plt.show()
 
 ```
 NumPy allows us to create images, and matplotlib displays them super easily. In this case, we create a matrix with random values inside. We visualized it, but we can also print it simply by writing print(image).
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image41.png)
 
 We will delve into NumPy later in the text, while we will pretend to already know what the 4 matplotlib commands we are using do because we will mainly use them to quickly visualize simple black-and-white and color images. The beauty of NumPy is that it allows us to see what's inside an image simply by using the print command.
 
@@ -147,6 +156,8 @@ GREEN                                             RED                           
 ```
 ### 2.2 - CIE and Standardization
 
+![cie chart](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image26.png)
+
 sRGB is an 8-bit color space and is still considered a widely used and popular standard. It is based on a study called CIE 1931. The CIE, or Commission Internationale de l'Éclairage (International Commission on Illumination), is an international organization responsible for standardization in the fields of light, lighting, color, and color spaces. Founded in 1913, the CIE is the main international authority on light, lighting, color, and color spaces. Its primary purpose is to standardize and provide measurement procedures in the field of lighting and color.
 
 The CIE color spaces were created using data from a series of experiments in which human test subjects adjusted the primary colors red, green, and blue to find a visual match to a second pure color. The original experiments were conducted in the mid-1920s and have continued over time in an attempt to simplify the mathematics behind the scenes.
@@ -158,6 +169,8 @@ You can delve into optical or visual illusions in this section of Wikipedia: [Op
 sRGB, among other things, will help us simplify the calculations in our examples and implementations. This is particularly relevant for internet streaming, where the codecs used for transmission generally operate at 8 bits.
 
 ### 2.3 - The I/O Graph
+
+![The IO Graph](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image31.png)
 
 When I was studying special effects, there were two books considered fundamental, at least by those who taught me the subject, who often described them as the Bible and the Gospel of the field. The first is The Art and Science of Digital Compositing by Ron Brinkman, the author of the "Shake" software. The second is Digital Compositing for Film and Video by Steve Wright, a veteran of the special effects industry.
 
@@ -264,15 +277,19 @@ class GraphDrawingWidget(QWidget):
 
 ### **2.4 - Simple Operations**
 
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image14.png)
+
 By multiplying all the pixels by a value, for example, 1.5, you increase the brightness of the image. This operation is called "Gain." Mathematically:
 
-y=x×gain 
+y=x*gain 
 
 Where **`x`** is the initial pixel value and **`gain`** is the multiplication factor. When we look at the graph, we see that the line increases its slope, reflecting the increase in brightness. However, all pixel values are capped at a maximum of 1, so if an operation produces a value greater than 1, it is reduced to 1, a phenomenon called "clamping." The same happens for values that fall below zero. This effect is more noticeable when the color resolution (or "exposure latitude" in the days of film) is limited. However, the detail in the darker parts of the image is preserved since values close to zero remain similar.
 
 The "Brightness" operation, similar to "Gain," involves adding a constant value to all the pixels in the image:
 
  y=x+brightness
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image16.png)
 
  In this case, the line in the graph shifts upward, clearly showing clamping both at the top and bottom.
 
@@ -284,11 +301,14 @@ y=(x−0.33)×3
 
 Again, there is clamping, but if the image is improved and does not have significant losses, this is a fast system that allows you to work on the image with sum and multiplication operations.
 
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image11.png)
+
 The ideal is to soften the edges so that the graph takes on an "S" shape. This type of contrast is called polarized or "biased." In addition to keeping all the data within the domain, it significantly improves the final result:
 
 y=1/(1+exp(−10×(x−0.5)))​
 
 Don't worry if it looks difficult; we will see that there are algorithms to calculate this very quickly and easily.
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image29.png)
 
 Gamma correction is another fundamental operation in image processing:
 
@@ -296,11 +316,15 @@ y=x^(1/gamma)
 
 where **`y`** is the output, **`x`** is the input, and **`gamma`** is the correction factor. With a calculator, it is easy to verify how different gamma values correspond to different brightness levels for each pixel. For example, a pixel with an initial value of 0.5 will end up with a value of about 0.665 if we use a gamma of 1.7. The real reason for the popularity of the gamma operator becomes evident when you examine what happens to the extreme values, i.e., 0 and 1, of the image. In other words, "Gamma Correction" only affects non-white or non-black pixels, increasing brightness without clamping the pixels.
 
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image28.png)
+
 Another useful operation is color inversion. By multiplying an image by -1 and subtracting 1, you get the negative:
 
 y=1−x
 
 In film, some operations were done using the negative and then turning it into a positive. Some mathematical expressions are nothing more than the transposition of what was done in the lab.
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image24.png)
 
 To understand how to apply these operations to images, we need to delve into how images are handled, and we can do this very simply using NumPy.
 
@@ -317,6 +341,9 @@ import numpy as np
 blackFrame = np.zeros((1080, 1920, 3), dtype=np.uint8)
 ```
 The **`np.zeros`** command creates a matrix of zeros with the specified dimensions. In this case, we create a 1080x1920 matrix with 3 channels (red, green, and blue) and assign the data type **`uint8`**, which represents an unsigned 8-bit integer (positive values between 0 and 255).
+
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image17.png)
 
 ```python
 # use matplotlib to show the image
@@ -340,6 +367,9 @@ The **`np.random.randint`** command generates random integers in the specified r
 ```python
 # Create a frame with random noise
 randomFrame = np.random.randint(0, 256, (1080, 1920, 3), dtype=np.uint8)
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image35.png)
+
 ```
 **`np.linspace`** allows you to create a list of evenly spaced numbers. For example, to create a gradient that goes from zero to 255:
 ```python
@@ -354,6 +384,9 @@ plt.imshow(gradient_h, cmap='gray')
 plt.title('Horizontal Gradient')
 plt.show()
 ```
+
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image12.png)
+
 First, we create a series of linear values between 0 and 255 and then stack the series using tile, which creates 1080 repetitions.
 
 The same thing can be done vertically.
@@ -376,10 +409,7 @@ plt.imshow(log_space, cmap='gray', norm=plt.Normalize(vmin=log_space.min(), vmax
 plt.title('Logarithmic Pattern')
 plt.show()
 ```
-
-Here's the translation of your text into English:
-
----
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image43.png)
 
 ### **2.5.2 - NUMPY SLICE**
 
@@ -453,6 +483,8 @@ plt.title('Colored Bars')
 plt.show()
 ```
 
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image21.png)
+
 **`np.arange`** is a NumPy function that generates an array containing equally spaced values within a specified range. It is similar to Python's **`range`** function but returns a NumPy array instead of a range object.
 
 ### *numpy.arange(\[start, \]stop, \[step, \]dtype=None, \*, device=None, like=None)*
@@ -477,7 +509,10 @@ plt.show()
 
 In this example, you would expect to see a gradient. However, since **`uint8`** ranges from 0 to 255, the values "wrap around" to 0, causing repetitions instead of a continuous gradient. This can still be useful for creating regular patterns.
 
+![](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image40.png)
+
 Here is an example of creating an 8x8 grid with vertical bars using **`np.arange`**:
+
 
 ```python
 import numpy as np
