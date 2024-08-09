@@ -962,7 +962,7 @@ In computer science, the efficiency of algorithms is measured in "Big O", which 
 * **O(n log n):** Log-linear time. Often used in efficient sorting algorithms.
 * **O(n^2):** Quadratic time. The execution time grows proportionally to the square of the input size.
 
-For example, we get a complexity of O(n^2) whenever we nest two for loops together. If, for instance, Python or another language adds its own loops to interpret the code, the complexity increases. Therefore, finding the best way to write the algorithm is crucial.
+For example, we get a complexity of O(n^2) whenever we nest two for loops together. If, for instance, Python or another language adds its own loops to interpret the code, the complexity increases. Therefore, finding the best way to write the algorithm is crucial([bestBigOLesson](https://www.youtube.com/watch?v=o9nW0uBqvEo&t=1565s)).
 
 I place it second because efficiency is determined for n numbers and in the worst-case scenario. Sometimes, there may be a range of values where the worst case will never happen, and with the same "O", a function with O(n^2) may be faster than one with O(log n)!
 
