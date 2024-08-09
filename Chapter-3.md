@@ -510,7 +510,7 @@ methods = [numpy_stack, numpy_dstack, numpy_concatenate, list_to_array, opencv_m
 for method in methods:  
     time = timeit.timeit(method, number=1000)  
     print(f"{method.__name__}: {time:.6f} seconds")
-```
+
 
 ### Performance Results:
 - **numpy_stack:** 3.311415 seconds  
@@ -519,6 +519,7 @@ for method in methods:
 - **list_to_array:** 1.288917 seconds  
 - **opencv_merge:** 1.613998 seconds  
 - **manual_assignment:** 3.479700 seconds
+```
 
 Here, the times should be divided by 1,000. In this case, `list_to_array` and `opencv_merge` are the fastest. From what emerges, putting together an image from separate color channels is much slower than separating them.
 
@@ -813,28 +814,34 @@ This implementation allows you to change the gamma value and the gamma correctio
 
 Contrast does not have a single definition, but it generally refers to the difference between the maximum and minimum values in an image: the lower the difference between shadows and highlights, the greater the detail. Several formulas can be used to calculate the contrast of an image:
 
-1. **Michelson Contrast:**
-   - \( C = \frac{L_{\text{max}} + L_{\text{min}}}{L_{\text{max}} - L_{\text{min}}} \)
-   - Used to calculate contrast based on the luminance difference between the brightest and darkest areas of the image.
+Michelson Contrast:
 
-2. **Weber Contrast:**
-   - \( C = \frac{L_{\text{target}} - L_{\text{background}}}{L_{\text{background}}} \)
-   - Primarily used for isolated objects on a uniform background.
+    C=Lmax−LminLmax+LminC=Lmax​+Lmin​Lmax​−Lmin​​
+    Used to calculate contrast based on the luminance difference between the brightest and darkest areas of the image.
 
-3. **RMS (Root Mean Square) Contrast:**
-   - \( C = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(L_i - \overline{L})^2} \)
-   - Provides a contrast value based on the standard deviation of luminance levels relative to the mean.
+Weber Contrast:
 
-4. **CIE Contrast:**
-   - \( C = \frac{\Delta L}{L_{\text{background}}} \)
-   - Defines contrast in terms of perceived luminance difference.
+    C=Ltarget−LbackgroundLbackgroundC=Lbackground​Ltarget​−Lbackground​​
+    Primarily used for isolated objects on a uniform background.
+
+RMS (Root Mean Square) Contrast:
+
+    C=1n∑i=1n(Li−L‾)2C=n1​∑i=1n​(Li​−L)2
+
+    ​
+    Provides a contrast value based on the standard deviation of luminance levels relative to the mean.
+
+CIE Contrast:
+
+    C=ΔLLbackgroundC=Lbackground​ΔL​
+    Defines contrast in terms of perceived luminance difference.
 
 In Chapter 3, we introduced two formulas based on the input/output graph. The first, provided by Ron Brinkman, is:
-- \( y = (x - 0.33) \times 3 \)
+- y = (x - 0.33) *3
   - Shows a manual contrast method similar to Photoshop's levels adjustment.
   
 The second is a sigmoid formula that creates a more natural contrast curve:
-- \( y = \frac{1}{1 + e^{-10 \times (x - 0.5)}} \)
+-  y = 1+exp(−10∗(x−0.5))
 
 These two approaches represent different methods for increasing contrast:
 - **Brinkman:** A linear, manual manipulation, useful for precise control of contrast.
