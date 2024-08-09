@@ -920,9 +920,6 @@ if __name__ == '__main__':
 
 ![][image25]
 
-Here's the translation of the provided text into English:
-
----
 
 The result gives us a good average time, but the next question is: can we do better?
 
