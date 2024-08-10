@@ -610,7 +610,7 @@ if __name__ == '__main__':
 ```
 
 Time to load stinger frames: 2.4963250160217285 seconds
-
+![stinger](imgs/stingerLoad.gif)
 This result is good news, in the sense that it will save us a total of 2.5 seconds; however, implemented this way, it will block the user interface until the loading is complete. In this case, what we can do is create a separate thread using PyQt’s QThread, which allows us to load the images without blocking the interface.
 
 ```python
