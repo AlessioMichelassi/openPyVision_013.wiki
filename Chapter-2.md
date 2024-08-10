@@ -864,9 +864,6 @@ if __name__ == "__main__":
    sys.exit(app.exec())
 ```
 
-Here's the continuation of the translation starting from section 2.6.4:
-
----
 
 ## **2.6.4 - Impact on Frame Rate**
 
