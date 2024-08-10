@@ -1,8 +1,7 @@
-
 ## **4.0 \- Video Mixing**
 
-![][image18]
 
+![melies](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image46.jpg)
 The simplest way to mix two images together is to add them. It may sound crazy, but this is mathematically what was done with film, and the result was once called “double exposure.” If the subject is shot against a black background, adding it to another image creates a ghostly effect. Georges Méliès created hundreds of films using this technique.
 
 ```python
@@ -158,7 +157,7 @@ if __name__ == '__main__':
     sys.exit(app.exec())  
 ```
 
-![][image19]
+![mixBus Fade](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image30_MixFade.gif)
 
 With this implementation, you can see in real-time how different image blending methods work, using both manual and automatic mixing.
 
