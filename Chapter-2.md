@@ -8,11 +8,11 @@ The mathematics behind video is not difficult to understand, but it has its comp
 
 In computer science, image processing is a discipline known as Computer Generated Imagery (CGI). A color image can be represented as a matrix of pixels, where each pixel is a vector of three RGB (red, green, blue) values. Each pixel has a value ranging from 0 to 1; 0 indicates the absence of color, and 1 represents the maximum presence of color.
 
-In simpler terms, we can say that a color image is composed of three matrices: one for green, one for red, and one for blue. We can visualize these matrices with an 8x8 pixel example:
+In simpler terms, we can say that a color image is composed of three matrices: one for green, one for red, and one for blue. We can visualize these matrices with an 10x10 pixel example:
 
 
 ***
-![the matrix](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image39.png)
+![the matrix](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/
 
 Zero represents black, while 1 represents white. 0.5 is the medium gray. With this system, we can create black-and-white images—three to be precise—each representing the amount or map of red, green, and blue present in the image.
 
