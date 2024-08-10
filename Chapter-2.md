@@ -172,7 +172,7 @@ sRGB, among other things, will help us simplify the calculations in our examples
 
 ![The IO Graph](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image31.png)
 
-When I was studying special effects, there were two books considered fundamental, at least by those who taught me the subject, who often described them as the Bible and the Gospel of the field. The first is The Art and Science of Digital Compositing by Ron Brinkman, the author of the "Shake" software. The second is Digital Compositing for Film and Video by Steve Wright, a veteran of the special effects industry.
+When I was studying special effects, there were two books considered fundamental, at least by those who taught me the subject, who often described them as the Bible and the Gospel of the field. The first is The Art and Science of Digital Compositing by Ron Brikman [ron brinkman web site](https://digitalcomposting.wordpress.com/), the author of the "Shake" [shake on wikipedia](https://en.wikipedia.org/wiki/Shake_(software)) software. The second is Digital Compositing for Film and Video by Steve Wright ([steve wright web page](http://www.vfxio.com/aboutUs.php)), a veteran of the special effects industry.
 
 Both show that it is possible to create a graph called I/O (Input/Output) where the X and Y axes represent the values of the image before and after the modification. Suppose 0 represents the unmodified image and 1 represents the completely modified image. We will then have a straight line that goes from (0,0) to (1,1) if the image has not been modified in any way.
 
