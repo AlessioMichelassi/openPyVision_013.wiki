@@ -12,7 +12,7 @@ In simpler terms, we can say that a color image is composed of three matrices: o
 
 
 ***
-![the matrix](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/
+![the matrix](https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/matrixVideo.gif)
 
 Zero represents black, while 1 represents white. 0.5 is the medium gray. With this system, we can create black-and-white images—three to be precise—each representing the amount or map of red, green, and blue present in the image.
 
