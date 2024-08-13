@@ -1137,6 +1137,8 @@ To simplify the calculation, we are using a black-and-white image. This way, we 
 
 This allows us to observe how adding small amounts like `x + 0.01`, `x + 0.01`, `x + 0.01` tends to shift the histogram to the right, while multiplying by small amounts like 0.1 or 0.2 shifts the histogram back to the left. Ron Brinkman suggested `(x + 0.33) × 3`. You can also try `(x − 0.15) × 1.3`, and this will be the result of our other expression.
 
+image::https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image20.png[]
+
 What can happen, especially with 8-bit images, is that the histogram can become "comb-shaped," which can indicate issues with the image's quantization levels. This is often due to manipulation operations that reduce the range of available values, causing the pixels to cluster into fewer brightness levels.
 
 The image we see may appear correct, but the histogram reveals this problem, which is often a sign that the image has lost information and may have lower visual quality.
@@ -1166,7 +1168,8 @@ plt.subplot(121), plt.imshow(img, cmap='gray'), plt.title('Original Image')
 plt.subplot(122), plt.imshow(equ, cmap='gray'), plt.title('Equalized Image')
 plt.show()
 ----
-image::image19.png[]
+
+image::https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image19.png[]
 
 The CLAHE, [**Contrast Limited Adaptive Histogram Equalization**](https://en.wikipedia.org/wiki/Adaptive_histogram_equalization#Contrast_Limited_AHE), is an evolution of histogram equalization. It divides the image into small blocks (tiles) and equalizes each one separately. This approach limits noise amplification and improves local contrast, making it useful for images with significant contrast variations.
 
@@ -1189,7 +1192,8 @@ plt.subplot(121), plt.imshow(img, cmap='gray'), plt.title('Original Image')
 plt.subplot(122), plt.imshow(clahe_img, cmap='gray'), plt.title('CLAHE Image')
 plt.show()
 ----
-image::imgs/image10.png[]
+
+image::https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/image10.png[]
 
 We have seen how different contrast techniques can be applied both manually and automatically. Histogram equalization and CLAHE are powerful tools for enhancing image contrast, making details more visible and improving overall visual quality. However, when applied directly to RGB channels, they can alter the original colors, causing unwanted changes to the image.
 
@@ -1274,12 +1278,11 @@ Linear Contrast Adjustment: 0.09 seconds for 1000 iterations = 0.0001 ms per ite
 Gamma Adjustment: 0.13 seconds for 1000 iterations = 0.0001 ms per iteration
 CLAHE: 0.88 seconds for 1000 iterations = 0.0009 ms per iteration
 Histogram Equalization: 0.73 seconds for 1000 iterations = 0.0007 ms per iteration
-
 ```
 
 The good news is that they are all very fast operations. The slightly less good news, which isn't so bad, is that CLAHE and histogram used this way tend to shift the colors, and by observing the colors of the original image, you can see how, in fact, the image has a red/magenta cast, but it may not be the operation we want to achieve.
 
-image::imgs/cap3_8_contrast01.png[]
+image::https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/cap3_8_contrast01.png[]
 
 To address this issue, we can apply these techniques in the YUV domain, which separates luminance (Y) from chromatic information (U and V). This approach allows improving contrast without affecting the original colors of the image.
 
@@ -1389,7 +1392,9 @@ CLAHE YUV: 0.56 seconds for 1000 iterations = 0.0006 ms per iteration
 Histogram YUV: 0.37 seconds for 1000 iterations = 0.0004 ms per iteration
 ```
 
-image::imgs/cap3_8_contrast02.png[]
+
+image::https://github.com/AlessioMichelassi/openPyVision_013/blob/master/wiki/imgs/cap3_8_contrast02.png[]
+
 
 = 3.9 Base Class Extended
 
