@@ -213,6 +213,7 @@ if __name__ == "__main__":
    ps.print_stats()
    print(s.getvalue())
 ----
+
 Using cProfile, we can see how updating the interface at 30 or 60 FPS affects performance. However, there are a number of considerations to be made about this, which we will discuss later when talking about monitoring.
 
 == **3.1 Organizing Files**
@@ -353,10 +354,10 @@ Is inverting an image useful? There are some effects, like screen, used to creat
 
 The mathematical formula for the Screen effect is as follows:
 
-[latexmath]
-++++
+[source]
+----
 f(a,b) = 1 - (1 - a) * (1 - b)
-++++
+----
 
 where *a* is the value of the base layer and *b* is the value of the top layer.
 
