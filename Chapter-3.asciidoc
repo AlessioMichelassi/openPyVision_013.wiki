@@ -7,16 +7,11 @@ What we need to do now is create a base class to use for various inputs. Our ide
 [source,python]
 ----
 import time
-
-
 import numpy as np
 from PyQt6.QtCore import QObject, QSize
 
 
-
-
 class BaseClass(QObject):
-
 
    def __init__(self, synchObject, resolution=QSize(1920, 1080)):
        super().__init__()
@@ -38,14 +33,12 @@ class BaseClass(QObject):
        # init connections
        self.initConnections()
 
-
    def initConnections(self):
        """
        Initializes the connections between the synchronization object
            and the captureFrame function.
        """
        self.synch_Object.synch_SIGNAL.connect(self.captureFrame)
-
 
    def captureFrame(self):
        """
@@ -55,7 +48,6 @@ class BaseClass(QObject):
        """
        self.updateFps()
 
-
    def getFrame(self):
        """
        Returns the current frame.
@@ -64,7 +56,6 @@ class BaseClass(QObject):
        if self._frame is None:
            return self.returnBlackFrame()
        return self._frame
-
 
    def updateFps(self):
        """
@@ -78,7 +69,6 @@ class BaseClass(QObject):
            self.fps = self.frame_count / elapsed_time
            self.frame_count = 0
            self.last_update_time = current_time
-
 
    def returnBlackFrame(self):
        """
@@ -99,7 +89,6 @@ self.total_time = 0 # Total elapsed time
 self.fps = 0 # Current frames per second
 self.last_update_time = time.time() # Last update time
 ```
-
 
 Each time the frame rate is updated, the `updateFps` function performs a series of operations. First, it increments the frame counter by one, tracking the number of frames processed since the last FPS update. Then, it gets the current time and calculates the elapsed time since the last FPS update by subtracting the last update time from the current time. If at least one second has passed since the last update, the function calculates the frame rate by dividing the number of frames processed by the elapsed time, thereby providing the number of frames per second. Once the frame rate is calculated, the frame counter is reset to zero to start a new count for the next second, and the last update time is updated with the current time, preparing for the next update cycle.
 
@@ -146,19 +135,13 @@ The first thing we do is bind the **`synch`** object to a function that calls **
 [source,python]
 ----
 import time
-
-
 import numpy as np
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
 from PyQt6.QtWidgets import *
 
-
 from cap2.cap2_6.synchObject import SynchObject
 from cap3.cap3_1.colorGenerator import ColorGenerator
-
-
-
 
 class VideoApp(QApplication):
    def __init__(self, argv):
@@ -283,20 +266,14 @@ import numpy as np
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
 
-
 from cap3.cap3_1.baseClass import BaseClass
-
-
-
 
 class StillImageLoader(BaseClass):
    _color = QColor(250, 0, 0)  # Colore iniziale: rosso
 
-
    def __init__(self, imagePath, synchObject, resolution=QSize(1920, 1080)):
        super().__init__(synchObject, resolution)
        self.loadImage(imagePath)
-
 
    def loadImage(self, imagePath):
        """
@@ -309,8 +286,6 @@ class StillImageLoader(BaseClass):
            if image.shape[:2] != (self.resolution.height(), self.resolution.width()):
                image = cv2.resize(image, 
                    (self.resolution.width(), self.resolution.height()))
-
-
            self._frame = image
        except Exception as e:
            print(f"Error loading image: {e}")
@@ -380,7 +355,7 @@ The mathematical formula for the Screen effect is as follows:
 
 [latexmath]
 ++++
-f(a,b) = 1 - (1 - a) \cdot (1 - b)
+f(a,b) = 1 - (1 - a) * (1 - b)
 ++++
 
 where *a* is the value of the base layer and *b* is the value of the top layer.
