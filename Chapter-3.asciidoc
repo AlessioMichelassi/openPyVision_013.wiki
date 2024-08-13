@@ -7,57 +7,69 @@ What we need to do now is create a base class to use for various inputs. Our ide
 [source,python]
 ----
 import time
-import cv2
+
+
 import numpy as np
-from PyQt6.QtCore import *
-from PyQt6.QtWidgets import *
-from PyQt6.QtGui import *
+from PyQt6.QtCore import QObject, QSize
+
+
+
 
 class BaseClass(QObject):
+
+
    def __init__(self, synchObject, resolution=QSize(1920, 1080)):
-       """
-       Initialize the base class with a synchronization object
-       and a resolution.
-       Connect the synchronization signal to the capture_frame function.
-       """
        super().__init__()
+       """
+       Initializes the base class with a synchronization object and a resolution.
+       Connects the synchronization signal to the capture_frame function.
+       """
+       # init object
        self.synch_Object = synchObject
        self.resolution = resolution
        self._frame = np.zeros((resolution.height(), resolution.width(), 3),
-                                                                dtype=np.uint8)
-       self.synch_Object.synch_SIGNAL.connect(self.captureFrame)
+                              dtype=np.uint8)
+       # init variables
        self.start_time = time.time()
        self.frame_count = 0
        self.total_time = 0
        self.fps = 0
        self.last_update_time = time.time()
+       # init connections
+       self.initConnections()
 
-   def __del__(self):
+
+   def initConnections(self):
        """
-       Release resources and stop the frame processor.
+       Initializes the connections between the synchronization object
+           and the captureFrame function.
        """
-       # Force garbage collection
-       pass
+       self.synch_Object.synch_SIGNAL.connect(self.captureFrame)
+
 
    def captureFrame(self):
        """
-       Capture a frame, update the FPS, and create a black image with the specified resolution.
+       This class is a base class for all frame processors.
+       It captures a frame and updates the FPS value.
+       :return:
        """
        self.updateFps()
-       if self._frame is None:
-           image = np.zeros((self.resolution.height(),
-                   self.resolution.width(), 3), dtype=np.uint8)
-           self._frame = np.ascontiguousarray(image)
+
 
    def getFrame(self):
        """
-       Returns the current image.
+       Returns the current frame.
+       :return:
        """
+       if self._frame is None:
+           return self.returnBlackFrame()
        return self._frame
+
 
    def updateFps(self):
        """
-       Update the FPS (frames per second) value.
+       Updates the FPS value.
+       :return:
        """
        self.frame_count += 1
        current_time = time.time()
@@ -66,6 +78,14 @@ class BaseClass(QObject):
            self.fps = self.frame_count / elapsed_time
            self.frame_count = 0
            self.last_update_time = current_time
+
+
+   def returnBlackFrame(self):
+       """
+       Returns a black frame.
+       """
+       return np.zeros((self.resolution.height(), self.resolution.width(), 3),
+                       dtype=np.uint8)
 ----
 
 Calculating the frame rate (FPS, frames per second) is essential to ensure that video operations are performed smoothly and consistently. In the context of video applications, the frame rate represents the number of images (frames) displayed per second. To maintain a stable frame rate, it is necessary to constantly monitor and update the time spent processing and displaying each frame.
@@ -125,68 +145,103 @@ The first thing we do is bind the **`synch`** object to a function that calls **
 
 [source,python]
 ----
-python
+import time
+
+
+import numpy as np
+from PyQt6.QtCore import *
+from PyQt6.QtGui import *
+from PyQt6.QtWidgets import *
+
+
+from cap2.cap2_6.synchObject import SynchObject
+from cap3.cap3_1.colorGenerator import ColorGenerator
+
+
+
+
 class VideoApp(QApplication):
    def __init__(self, argv):
        super().__init__(argv)
-       self.synchObject = SynchObject(60)  # Set FPS to 60
-       self.input1 = ColorGenerator(self.synchObject)
+       # init internal widget
        self.widget = QWidget()
-       self.mainLayout = QVBoxLayout()
        self.viewer = QLabel()
-       self.fpsLabel = QLabel()
+       self.fpsLabel = QLabel("FPS: 0.00")  # Initialize FPS label
        self.displayLabel = QLabel()
-       self.mainLayout.addWidget(self.viewer)
-       self.mainLayout.addWidget(self.fpsLabel)
-       self.mainLayout.addWidget(self.displayLabel)
-       self.widget.setLayout(self.mainLayout)
-       self.widget.show()
-       self.viewer.setFixedSize(1920, 1080)
-       self.uiTimer = QTimer(self)
-       self.uiTimer.timeout.connect(self.display_frame)
-       self.uiTimer.start(1000 // 30)  # Update UI at 30 FPS
-       QTimer.singleShot(10000, self.stop_app)
 
-   def display_frame(self):
+
+       # init external object
+       self.synchObject = SynchObject(60)
+       self.input1 = ColorGenerator(self.synchObject)
+       # init layout
+       self.initLayout()
+       # init connections
+       self.initConnections()
+       # init geometry
+       self.initGeometry()
+       # init a single shot timer to stop the app after 10 seconds
+       QTimer.singleShot(10000, self.stopApp)
+
+
+   def initLayout(self):
+       mainLayout = QVBoxLayout()
+       mainLayout.addWidget(self.viewer)
+       mainLayout.addWidget(self.fpsLabel)
+       mainLayout.addWidget(self.displayLabel)
+       self.widget.setLayout(mainLayout)
+
+
+   def initConnections(self):
+       self.synchObject.synch_SIGNAL.connect(self.displayFrame)
+
+
+   def initGeometry(self):
+       self.viewer.setFixedSize(1920, 1080)
+       self.widget.show()
+
+
+   def displayFrame(self):
        frame = self.input1.getFrame()
        if frame is not None and frame.size != 0:
            start_time = time.time()
            image = QImage(frame.data, frame.shape[1], frame.shape[0],
-                                              QImage.Format.Format_BGR888)
+                          QImage.Format.Format_BGR888)
            self.viewer.setPixmap(QPixmap.fromImage(image))
            display_time = time.time() - start_time
-           self.displayLabel.setText(f"Frame displayed
-                                in {display_time:.6f} seconds")
-           self.fpsLabel.setText(f"FPS: {self.input1.fps:.2f}")
+           self.displayLabel.setText(f"Frame displayed in {display_time:.6f} seconds")
+           self.fpsLabel.setText(f"FPS: {self.input1.fps:.2f}")  # Update FPS label
 
-   def stop_app(self):
-       print(f"Average FPS: {self.input1.fps:.2f}")
+
+   def stopApp(self):
+       print(f"Media FPS: {self.input1.fps:.2f}")
        self.exit()
 
-# Example usage of the ColorGenerator class
+
+
+
+def mainApp():
+   app = VideoApp(sys.argv)
+   app.exec()
+
+
+
 
 if __name__ == "__main__":
    import sys
+   import cProfile
+   import pstats
+   import io
 
-   def main():
-       app = VideoApp(sys.argv)
-       app.exec()
 
-   if __name__ == '__main__':
-
-       import cProfile
-       import pstats
-       import io
-
-       pr = cProfile.Profile()
-       pr.enable()
-       main()
-       pr.disable()
-       s = io.StringIO()
-       sortby = 'cumulative'
-       ps = pstats.Stats(pr, stream=s).sort_stats(sortby)
-       ps.print_stats()
-       print(s.getvalue())
+   pr = cProfile.Profile()
+   pr.enable()
+   mainApp()
+   pr.disable()
+   s = io.StringIO()
+   sortby = 'cumulative'
+   ps = pstats.Stats(pr, stream=s).sort_stats(sortby)
+   ps.print_stats()
+   print(s.getvalue())
 
 ----
 Using cProfile, we can see how updating the interface at 30 or 60 FPS affects performance. However, there are a number of considerations to be made about this, which we will discuss later when talking about monitoring.
@@ -237,45 +292,61 @@ Let's now try to create a relatively simple but very useful input—a static ima
 
 [source,python]
 ----
-class ColorGenerator(BaseClass):
-   _color = QColor(250, 0, 0)  # Initial color: red
+import cv2
+import numpy as np
+from PyQt6.QtCore import *
+from PyQt6.QtGui import *
+
+
+from cap3.cap3_1.baseClass import BaseClass
+
+
+
+
+class StillImageLoader(BaseClass):
+   _color = QColor(250, 0, 0)  # Colore iniziale: rosso
+
 
    def __init__(self, imagePath, synchObject, resolution=QSize(1920, 1080)):
        super().__init__(synchObject, resolution)
        self.loadImage(imagePath)
 
+
    def loadImage(self, imagePath):
        """
-       Loads the image and resizes it to 1920x1080 if necessary.
+       Carica l'immagine e fa il resize a 1920x1080 se necessario.
        """
        try:
            image = cv2.imread(imagePath)
-           # If the image dimensions are different from those
-           # specified, resize the image
-           if image.shape[:2] !=
-              (self.resolution.height(), self.resolution.width()):
-               image = cv2.resize(image,
-               (self.resolution.width(), self.resolution.height()))
+           # se le dimensioni dell'immagine sono diverse da quelle
+           # specificate, ridimensiona l'immagine
+           if image.shape[:2] != (self.resolution.height(), self.resolution.width()):
+               image = cv2.resize(image, 
+                   (self.resolution.width(), self.resolution.height()))
+
 
            self._frame = image
        except Exception as e:
            print(f"Error loading image: {e}")
            self._frame = np.zeros((self.resolution.height(),
-                               self.resolution.width(), 3), dtype=np.uint8)
+                                   self.resolution.width(), 3), dtype=np.uint8)
+
 
    def captureFrame(self):
        """
-       Overrides the captureFrame function of the base class,
-       retaining the original functionality.
+       Sovrascrive la funzione captureFrame della classe base, 
+                                     mantenendo la funzionalità originale.
        """
        super().captureFrame()
 
+
    def getFrame(self):
        """
-       Overrides the getFrame function of the base class,
-       retaining the original functionality.
+       Sovrascrive la funzione getFrame della classe base, 
+                        mantenendo la funzionalità originale.
        """
        return super().getFrame()
+
 ----
 
 This way, if the image loading fails, a black image is created, and if the image is loaded but is not of the expected size, it is resized.
